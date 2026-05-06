@@ -1,24 +1,25 @@
-# wsl-rhel9
+# wsl-rhel
 
-RHEL9 image for to use as WSL2 development distribution.
+RHEL image for to use as WSL 2 development distribution.
 
-This effort is a result of corrupted build mounts in dev containers.
+This repo started from [wsl-rhel9](https://github.com/timheeg/wsl-rhel9).
+
+This effort was originally a result of corrupted build mounts in dev containers.
 
 - <https://code.visualstudio.com/blogs/2020/07/01/containers-wsl>
 - <https://www.docker.com/blog/docker-desktop-wsl-2-best-practices/>
 
-## Build locally
+## Build
 
-Run the `tools/dev/builds.sh` bash script.
+Open Git Bash.
 
-See `tools/dev/builds.sh --help` for details.
+Run `tools/docker/rhel10/builds.sh`.
 
-You can use the Git Bash terminal that comes with Git for Windows or you could
-try your default WSL distribution.
+Use `--help` for details.
 
 ## RHEL Subscription
 
-This image is based on the RHEL9 UBI image and requires a RHEL subscription,
+This image is based on the RHEL UBI 10 image and requires a RHEL subscription,
 such as a free developer subscription.
 
 The WSL container requires you register your subscription and assumes you have
@@ -35,12 +36,11 @@ Desktop settings for this specific distro under
 You may run this script repeatedly to wipe the existing distro and replace it
 with a clean build. This script removes the distribution if it already exists.
 
-Launch your new wsl dev env with `wsl -d wsl-rhel9` or by using the `wsl-rhel9`
-shortcut added to `Terminal`.
+Launch your new wsl dev env with `wsl -d` or the by `Terminal` shortcut.
 
 ### Develop in VS Code
 
-Within the `wsl-rhel9` env, simply navigate to the desired project directory and
+Within the distro, simply navigate to the desired project directory and
 launch `code .`.
 
 On the first launch, vscode will automatically use `wget` to download and
