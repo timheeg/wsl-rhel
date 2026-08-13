@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 #
 # Create a RHEL 10 WSL development environment.
@@ -139,8 +139,8 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd -P)
 project_dir=$(cd "$script_dir/../../.." &> /dev/null && pwd -P)
 pushd "$project_dir" > /dev/null
 
-log Get the git commit to use as the image tag
-image_tag=$(git rev-parse --short HEAD~)
+log 🔖 Use the git commit as the image tag
+image_tag=$(git rev-parse --short HEAD)
 log "image_tag=$image_tag"
 
 log 🔧 Setup git config for container
@@ -159,7 +159,7 @@ dryrun docker build . \
   $no_cache \
   --build-arg BASE_REPO="registry.redhat.io" \
   --build-arg BASE_IMAGE="ubi10/ubi" \
-  --build-arg BASE_TAG="10.1" \
+  --build-arg BASE_TAG="10.2" \
   --build-arg USERNAME="$USERNAME" \
   --build-arg USE_SUBSCRIPTION_MANAGER="true" \
   --target "$build_target" \
