@@ -1,6 +1,6 @@
 ARG BASE_REPO="registry.redhat.io"
 ARG BASE_IMAGE="ubi10/ubi"
-ARG BASE_TAG="10.1"
+ARG BASE_TAG="10.2"
 ARG USE_SUBSCRIPTION_MANAGER="true"
 
 ################################################
@@ -32,6 +32,7 @@ FROM base AS setup
 
 # Install tools
 #
+# ca-certificates to update certs
 # bzip2 compression
 # iputils for ping
 # net-tools for ifconfig, netstat, etc.
@@ -43,6 +44,7 @@ FROM base AS setup
 #
 RUN dnf update -y \
   && dnf install -y \
+  ca-certificates \
   bzip2 \
   fontconfig \
   git \
@@ -117,16 +119,28 @@ RUN \
   && git config --global core.eol lf \
   # Always rebase on pull operations, never merge.
   && git config --global pull.rebase true \
-  # `fetch` will always run prune, so you never need to
+  # fetch/pull will always run prune, so you never need to
   && git config --global remote.origin.prune true \
+  # Deletes local references to deleted remote branches
+  && git config --global fetch.prune true \
   # Adds color when showing blocks of code that moved by remain unchanged
   && git config --global diff.colorMoved dimmed-zebra \
+  # Improve git diff algorithm
+  && git config --global diff.algorithm histogram \
+  # Highlight all whitespace changes character by character
+  && git config --global diff.wsErrorHighlight all \
   # Set vim as the default editor. Modify as desired.
   && git config --global core.editor vim \
   # Configure `main` as default branch
   && git config --global init.defaultBranch main \
   # Alias for safer push
-  && git config --global alias.safe-push "push --force-with-lease --force-if-includes"
+  && git config --global alias.safe-push "push --force-with-lease --force-if-includes" \
+  # Treat whitespace problems as errors
+  && git config --global core.whitespace "space-before-tab,tab-in-indent,trailing-space" \
+  # Correct whitespace errors
+  && git config --global apply.whitespace fix \
+  # Show full diff in editor during commit
+  && git config --global commit.verbose true
 
 CMD [ "bash" ]
 
@@ -135,6 +149,14 @@ CMD [ "bash" ]
 # see https://kubernetes.io/docs/tasks/tools/
 #
 FROM build-env AS k8s-env
+
+USER root
+
+# Install bash-completion for kubectl autocompletion
+RUN dnf update -y \
+  && dnf install -y bash-completion \
+  && dnf clean all \
+  && rm -rf /var/cache/yum
 
 USER root
 
@@ -159,3 +181,10 @@ RUN curl -LO https://github.com/kubernetes/minikube/releases/latest/download/min
   && rm minikube-linux-amd64
 
 USER $USERNAME
+
+RUN echo " \
+ \
+# enable kubectl autocompletion \
+source /usr/share/bash-completion/bash_completion \
+source <(kubectl completion bash) \
+" >> ~/.bashrc.d/user.bashrc
